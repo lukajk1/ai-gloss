@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>AI Gloss</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      background: #f5f5f5;
+    }
+
+    .container {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      margin: 0 0 20px 0;
+      font-size: 20px;
+      color: #333;
+    }
+
+    .excerpt {
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 15px;
+      margin-bottom: 20px;
+      font-style: italic;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #555;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .response {
+      background: #ffffff;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 15px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #333;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .loading {
+      color: #666;
+      font-style: italic;
+    }
+
+    .error {
+      color: #d32f2f;
+      background: #ffebee;
+      padding: 15px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .empty-state {
+      color: #999;
+      font-style: italic;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    h2 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Markdown styling in response */
+    .response h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 20px 0 10px 0;
+      color: #333;
+    }
+
+    .response h4 {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 15px 0 8px 0;
+      color: #444;
+    }
+
+    .response p {
+      margin: 10px 0;
+      line-height: 1.6;
+    }
+
+    .response ul, .response ol {
+      margin: 10px 0;
+      padding-left: 25px;
+    }
+
+    .response li {
+      margin: 5px 0;
+      line-height: 1.5;
+    }
+
+    .response blockquote {
+      margin: 15px 0;
+      padding: 10px 15px;
+      border-left: 4px solid #ddd;
+      background: #f9f9f9;
+      color: #555;
+    }
+
+    .response code {
+      background: #f5f5f5;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+    }
+
+    .response pre {
+      background: #f5f5f5;
+      padding: 12px;
+      border-radius: 4px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    .response pre code {
+      background: none;
+      padding: 0;
+    }
+
+    .response strong {
+      font-weight: 600;
+      color: #222;
+    }
+
+    .response em {
+      font-style: italic;
+      color: #555;
+    }
+
+    .response hr {
+      border: none;
+      border-top: 1px solid #ddd;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AI Gloss</h1>
+    <div id="content">
+      <div class="empty-state">
+        Highlight text and press Alt+G
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "AI Gloss",
+  "version": "1.0",
+  "description": "Send highlighted text to a popup window with keyboard shortcut",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "send-to-popup": {
+      "suggested_key": {
+        "default": "Alt+G",
+        "mac": "Alt+G"
+      },
+      "description": "Send selected text to popup window"
+    }
+  },
+  "options_page": "options.html"
+}
