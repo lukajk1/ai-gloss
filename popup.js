@@ -19,6 +19,14 @@ Excerpt: `;
 
 
 const contentDiv = document.getElementById('content');
+const chatInput = document.getElementById('chatInput');
+const sendButton = document.getElementById('sendButton');
+
+// Conversation state
+let conversationHistory = [];
+let currentExcerpt = '';
+let apiKey = '';
+let selectedModel = '';
 
 async function loadPendingText() {
   const { pendingText } = await chrome.storage.local.get('pendingText');
@@ -29,6 +37,10 @@ async function loadPendingText() {
 }
 
 async function processText(text) {
+  // Reset conversation for new excerpt
+  currentExcerpt = text;
+  conversationHistory = [];
+
   contentDiv.innerHTML = `
     <h2>Excerpt</h2>
     <div class="excerpt-container">
@@ -36,35 +48,52 @@ async function processText(text) {
       <div class="excerpt-toggle">Show more</div>
     </div>
     <h2>Context</h2>
-    <div class="response loading">Generating context...</div>
+    <div id="conversation"></div>
   `;
 
   setupExcerptToggle();
 
-  const { apiKey, selectedModel } = await chrome.storage.local.get(['apiKey', 'selectedModel']);
+  const storage = await chrome.storage.local.get(['apiKey', 'selectedModel']);
+  apiKey = storage.apiKey;
+  selectedModel = storage.selectedModel || 'gemini-2.5-flash-lite';
 
   if (!apiKey) {
     showError('API key not found. Please set your Google AI Studio API key in the extension options.');
     return;
   }
 
-  const model = selectedModel || 'gemini-2.5-flash-lite';
+  // Send initial request with system prompt
+  const initialPrompt = SYSTEM_PROMPT + text;
+  await sendMessage(initialPrompt, true);
+}
+
+async function sendMessage(userMessage, isInitial = false) {
+  // Add user message to history (except for initial system prompt)
+  if (!isInitial) {
+    conversationHistory.push({
+      role: 'user',
+      parts: [{ text: userMessage }]
+    });
+    appendMessageToUI('user', userMessage);
+  }
+
+  // Show loading state
+  appendMessageToUI('loading', 'Thinking...');
 
   try {
+    // Build contents array for API
+    const contents = isInitial
+      ? [{ parts: [{ text: userMessage }] }]
+      : conversationHistory;
+
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: SYSTEM_PROMPT + text
-            }]
-          }]
-        })
+        body: JSON.stringify({ contents })
       }
     );
 
@@ -76,11 +105,60 @@ async function processText(text) {
     const data = await response.json();
     const aiResponse = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response generated';
 
-    const responseDiv = contentDiv.querySelector('.response');
-    responseDiv.innerHTML = marked.parse(aiResponse);
-    responseDiv.classList.remove('loading');
+    // Remove loading indicator
+    removeLoadingIndicator();
+
+    // Add assistant response to history
+    conversationHistory.push({
+      role: 'model',
+      parts: [{ text: aiResponse }]
+    });
+
+    // Display assistant response
+    appendMessageToUI('assistant', aiResponse);
   } catch (error) {
-    showError(`Error: ${error.message}`);
+    removeLoadingIndicator();
+    appendMessageToUI('error', `Error: ${error.message}`);
+  }
+}
+
+function appendMessageToUI(role, content) {
+  const conversationDiv = document.getElementById('conversation');
+
+  if (role === 'loading') {
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'response loading';
+    loadingDiv.id = 'loading-indicator';
+    loadingDiv.textContent = content;
+    conversationDiv.appendChild(loadingDiv);
+  } else if (role === 'user') {
+    const userDiv = document.createElement('div');
+    userDiv.className = 'user-message';
+    userDiv.innerHTML = `<strong>You:</strong> ${escapeHtml(content)}`;
+    conversationDiv.appendChild(userDiv);
+  } else if (role === 'assistant') {
+    const assistantDiv = document.createElement('div');
+    assistantDiv.className = 'response';
+    assistantDiv.innerHTML = `
+      <div class="model-label">${selectedModel}</div>
+      ${marked.parse(content)}
+    `;
+    conversationDiv.appendChild(assistantDiv);
+  } else if (role === 'error') {
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'error';
+    errorDiv.textContent = content;
+    conversationDiv.appendChild(errorDiv);
+  }
+
+  // Scroll to bottom of main content area
+  contentDiv.scrollTop = contentDiv.scrollHeight;
+}
+
+function removeLoadingIndicator() {
+  const loadingIndicator = document.getElementById('loading-indicator');
+  if (loadingIndicator) {
+    loadingIndicator.remove();
   }
 }
 
@@ -107,11 +185,39 @@ function setupExcerptToggle() {
       toggleDiv.classList.add('expanded');
     } else {
       excerptDiv.classList.add('collapsed');
-      toggleDiv.textContent = 'Show more';
+      toggleDiv.textContent = 'Show full excerpt';
       toggleDiv.classList.remove('expanded');
     }
   });
 }
+
+function handleSendMessage() {
+  const message = chatInput.value.trim();
+  if (!message) return;
+
+  // Clear input
+  chatInput.value = '';
+  chatInput.style.height = 'auto';
+
+  // Send message
+  sendMessage(message, false);
+}
+
+// Event listeners for chat input
+sendButton.addEventListener('click', handleSendMessage);
+
+chatInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    handleSendMessage();
+  }
+});
+
+// Auto-resize textarea as user types
+chatInput.addEventListener('input', () => {
+  chatInput.style.height = 'auto';
+  chatInput.style.height = chatInput.scrollHeight + 'px';
+});
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'NEW_TEXT') {
