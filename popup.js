@@ -1,4 +1,6 @@
-const SYSTEM_PROMPT = `Make a clear summary of what is being expressed in this excerpt from an academic or historical text, providing any basic context for more esoteric terms, phrases, figures, or institutions referenced.
+const SYSTEM_PROMPT = `Make a clear, CONCISE summary of what is being expressed in this excerpt from an academic or historical text, providing only essential context for esoteric terms, phrases, figures, or institutions referenced.
+
+Keep your response brief (3-6 sentences maximum).
 
 Format as:
 
@@ -7,16 +9,10 @@ First, identify the source (choose the appropriate phrasing):
 - If you're uncertain but have a strong guess: "This excerpt is almost certainly from [work/author]..."
 - If you don't know: "This excerpt appears to be from [general context/time period]..."
 
-Then summarize what the author is expressing (choose appropriate verb like expressing, arguing, explaining, describing, etc.):
+Then summarize what the author is expressing in 1-2 sentences (choose appropriate verb like expressing, arguing, explaining, describing, etc.):
 "[Author name if known] is [verb] that..."
 
 Excerpt: `;
-
-
-// 1. Identify where the excerpt is from if you are quite certain of its origin.
-// 2. Provide said clear summary and (if necessary) explanation of terms.
-// 3. Keep it concise - this is a quick reference lookup, not a comprehensive explanation.
-
 
 const contentDiv = document.getElementById('content');
 const chatInput = document.getElementById('chatInput');

@@ -1,8 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "AI Gloss",
+  "name": "AI Gloss - AI-based Context",
   "version": "1.0",
   "description": "Send highlighted text to a popup window with keyboard shortcut",
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
   "permissions": [
     "activeTab",
     "scripting",
