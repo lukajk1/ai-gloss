@@ -24,18 +24,63 @@
       color: #333;
     }
 
+    .excerpt-container {
+      margin-bottom: 20px;
+    }
+
     .excerpt {
       background: #f9f9f9;
       border: 1px solid #ddd;
       border-radius: 4px;
       padding: 15px;
-      margin-bottom: 20px;
       font-style: italic;
       font-size: 14px;
       line-height: 1.5;
       color: #555;
-      max-height: 150px;
-      overflow-y: auto;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .excerpt.collapsed {
+      max-height: 80px;
+      overflow: hidden;
+    }
+
+    .excerpt.collapsed::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: linear-gradient(transparent, #f9f9f9);
+      pointer-events: none;
+    }
+
+    .excerpt-toggle {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #4285f4;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .excerpt-toggle:hover {
+      color: #3367d6;
+    }
+
+    .excerpt-toggle::before {
+      content: '▼';
+      font-size: 10px;
+      transition: transform 0.3s ease;
+    }
+
+    .excerpt-toggle.expanded::before {
+      transform: rotate(-180deg);
     }
 
     .response {
@@ -46,8 +91,6 @@
       font-size: 14px;
       line-height: 1.6;
       color: #333;
-      max-height: 400px;
-      overflow-y: auto;
       white-space: pre-wrap;
       word-wrap: break-word;
     }
@@ -166,7 +209,7 @@
       </div>
     </div>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+  <script src="marked.min.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

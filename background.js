@@ -1,3 +1,6 @@
+const POPUP_WIDTH = 600;
+const POPUP_HEIGHT = 900;
+
 let popupWindowId = null;
 
 chrome.commands.onCommand.addListener(async (command) => {
@@ -52,8 +55,8 @@ async function createNewPopup(text) {
   const window = await chrome.windows.create({
     url: chrome.runtime.getURL('popup.html'),
     type: 'popup',
-    width: 500,
-    height: 400,
+    width: POPUP_WIDTH,
+    height: POPUP_HEIGHT,
     focused: true
   });
 
