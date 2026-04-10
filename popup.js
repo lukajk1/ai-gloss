@@ -41,16 +41,18 @@ async function processText(text) {
 
   setupExcerptToggle();
 
-  const { apiKey } = await chrome.storage.local.get('apiKey');
+  const { apiKey, selectedModel } = await chrome.storage.local.get(['apiKey', 'selectedModel']);
 
   if (!apiKey) {
     showError('API key not found. Please set your Google AI Studio API key in the extension options.');
     return;
   }
 
+  const model = selectedModel || 'gemini-2.5-flash-lite';
+
   try {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: {
